@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Recipe Search App</title>
+
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+
+        body {
+            background-color: #f8f4ef;
+            color: #333;
+            padding: 30px 15px;
+        }
+
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+
+        h1 {
+            text-align: center;
+            color: #e85d04;
+            margin-bottom: 10px;
+        }
+
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+
+        /* SEARCH BOX */
+
+        .search-box {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+
+        .search-box input {
+            width: 60%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+
+        button {
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+
+        button:hover {
+            opacity: 0.8;
+        }
+
+
+        .search-btn {
+            background-color: #e85d04;
+            color: white;
+        }
+
+
+        .random-btn {
+            display: block;
+            margin: auto;
+            background-color: #2a9d8f;
+            color: white;
+        }
+
+
+        /* LOADING */
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #e85d04;
+            font-size: 20px;
+            margin: 20px;
+        }
+
+
+        /* MESSAGE */
+
+        .message {
+            text-align: center;
+            margin: 20px;
+            font-size: 17px;
+        }
+
+
+        /* RECIPE CARD */
+
+        .recipe {
+            display: none;
+            background-color: white;
+            margin-top: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+
+        .recipe-image {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+        }
+
+
+        .recipe-content {
+            padding: 25px;
+        }
+
+
+        .recipe-content h2 {
+            color: #e85d04;
+            margin-bottom: 15px;
+        }
+
+
+        /* DETAILS */
+
+        .details {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+
+        .tag {
+            background-color: #ffe8d6;
+            padding: 8px 12px;
+            border-radius: 20px;
+        }
+
+
+        /* SECTIONS */
+
+        .section {
+            margin-top: 20px;
+        }
+
+
+        .section h3 {
+            margin-bottom: 12px;
+            color: #444;
+        }
+
+
+        /* INGREDIENTS */
+
+        #ingredients {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+
+        #ingredients li {
+            background-color: #f5f5f5;
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+
+        /* INSTRUCTIONS */
+
+        #instructions {
+            line-height: 1.7;
+            white-space: pre-line;
+        }
+
+
+        /* ACTION BUTTONS */
+
+        .actions {
+            margin-top: 25px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+
+        .copy-btn {
+            background-color: #457b9d;
+            color: white;
+        }
+
+
+        .favorite-btn {
+            background-color: #d62828;
+            color: white;
+        }
+
+
+        .youtube-btn {
+            background-color: red;
+            color: white;
+            text-decoration: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+        }
+
+
+        /* MOBILE RESPONSIVE */
+
+        @media (max-width: 700px) {
+
+            body {
+                padding: 20px 10px;
+            }
+
+
+            .search-box {
+                flex-direction: column;
+            }
+
+
+            .search-box input {
+                width: 100%;
+            }
+
+
+            .search-btn {
+                width: 100%;
+            }
+
+
+            .recipe-image {
+                height: 280px;
+            }
+
+
+            .recipe-content {
+                padding: 18px;
+            }
+
+
+            #ingredients {
+                grid-template-columns: 1fr;
+            }
+
+
+            .actions {
+                flex-direction: column;
+            }
+
+
+            .actions button,
+            .youtube-btn {
+                width: 100%;
+                text-align: center;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+    <h1>🍽️ Recipe Search App</h1>
+
+
+    <p class="subtitle">
+        Search for your favourite recipe
+    </p>
+
+
+    
+
+    <div class="search-box">
+
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Enter recipe name..."
+        >
+
+
+        <button
+            class="search-btn"
+            onclick="searchRecipe()"
+        >
+            Search
+        </button>
+
+    </div>
+
+
+    
+
+    <button
+        class="random-btn"
+        onclick="randomRecipe()"
+    >
+        🎲 Random Recipe
+    </button>
+
+
+    
+
+    <div
+        class="loading"
+        id="loading"
+    >
+        ⏳ Loading recipe...
+    </div>
+
+
+    
+
+    <div
+        class="message"
+        id="message"
+    ></div>
+
+
+    <!-- RECIPE -->
+
+    <div
+        class="recipe"
+        id="recipe"
+    >
+
+
+        <!-- MANUAL IMAGE -->
+
+        <img
+            id="mealImage"
+            class="recipe-image"
+            src="images/default.jpg"
+            alt="Recipe Image"
+        >
+
+
+        <div class="recipe-content">
+
+
+            <h2 id="mealName"></h2>
+
+
+            <!-- CATEGORY AND CUISINE -->
+
+            <div class="details">
+
+
+                <div class="tag">
+
+                    📂 Category:
+
+                    <span id="category"></span>
+
+                </div>
+
+
+                <div class="tag">
+
+                    🌍 Cuisine:
+
+                    <span id="area"></span>
+
+                </div>
+
+
+            </div>
+
+
+            <!-- INGREDIENTS -->
+
+            <div class="section">
+
+
+                <h3>🥕 Ingredients</h3>
+
+
+                <ul id="ingredients"></ul>
+
+
+            </div>
+
+
+            <!-- INSTRUCTIONS -->
+
+            <div class="section">
+
+
+                <h3>👨‍🍳 Cooking Instructions</h3>
+
+
+                <p id="instructions"></p>
+
+
+            </div>
+
+
+            <!-- BUTTONS -->
+
+            <div class="actions">
+
+
+                <button
+                    class="copy-btn"
+                    onclick="copyIngredients()"
+                >
+                    📋 Copy Ingredients
+                </button>
+
+
+                <button
+                    class="favorite-btn"
+                    onclick="saveFavorite()"
+                >
+                    ❤️ Save Favorite
+                </button>
+
+
+                <a
+                    id="youtube"
+                    class="youtube-btn"
+                    href="#"
+                    target="_blank"
+                >
+                    ▶ YouTube Tutorial
+                </a>
+
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+
+<script>
+
+
+    /* =====================================
+       YOUR OWN FOOD IMAGES
+       ===================================== */
+
+    const recipeImages = {
+
+        "Pizza": "images/pizza.jpg",
+
+        "Chicken Handi": "images/chicken.jpg",
+
+        "Arrabiata": "images/pasta.jpg"
+
+    };
+
+
+    let currentMeal = null;
+
+
+
+    /* =====================================
+       SEARCH RECIPE
+       ===================================== */
+
+    async function searchRecipe() {
+
+
+        const mealName =
+            document.getElementById("searchInput")
+            .value
+            .trim();
+
+
+        if (mealName === "") {
+
+            document.getElementById("message")
+                .textContent =
+                "Please enter a recipe name.";
+
+            document.getElementById("recipe")
+                .style.display =
+                "none";
+
+            return;
+
+        }
+
+
+        showLoading();
+
+
+        try {
+
+
+            const response = await fetch(
+
+                `https://www.themealdb.com/api/json/v1/1/search.php?s=${mealName}`
+
+            );
+
+
+            const data =
+                await response.json();
+
+
+            if (data.meals === null) {
+
+
+                document.getElementById("message")
+                    .textContent =
+                    "❌ Sorry, no recipe found.";
+
+
+                document.getElementById("recipe")
+                    .style.display =
+                    "none";
+
+            }
+
+            else {
+
+                displayRecipe(data.meals[0]);
+
+            }
+
+
+        }
+
+        catch (error) {
+
+
+            document.getElementById("message")
+                .textContent =
+                "❌ Something went wrong. Please try again.";
+
+
+            document.getElementById("recipe")
+                .style.display =
+                "none";
+
+        }
+
+
+        hideLoading();
+
+    }
+
+
+
+    /* =====================================
+       RANDOM RECIPE
+       ===================================== */
+
+    async function randomRecipe() {
+
+
+        showLoading();
+
+
+        try {
+
+
+            const response = await fetch(
+
+                "https://www.themealdb.com/api/json/v1/1/random.php"
+
+            );
+
+
+            const data =
+                await response.json();
+
+
+            displayRecipe(data.meals[0]);
+
+
+        }
+
+        catch (error) {
+
+
+            document.getElementById("message")
+                .textContent =
+                "❌ Failed to load random recipe.";
+
+        }
+
+
+        hideLoading();
+
+    }
+
+
+
+    /* =====================================
+       DISPLAY RECIPE
+       ===================================== */
+
+    function displayRecipe(meal) {
+
+
+        currentMeal = meal;
+
+
+        document.getElementById("message")
+            .textContent = "";
+
+
+        document.getElementById("recipe")
+            .style.display =
+            "block";
+
+
+        /* RECIPE NAME */
+
+        document.getElementById("mealName")
+            .textContent =
+            meal.strMeal;
+
+
+        /* CATEGORY */
+
+        document.getElementById("category")
+            .textContent =
+            meal.strCategory ||
+            "Not available";
+
+
+        /* CUISINE */
+
+        document.getElementById("area")
+            .textContent =
+            meal.strArea ||
+            "Not available";
+
+
+        /* INSTRUCTIONS */
+
+        document.getElementById("instructions")
+            .textContent =
+            meal.strInstructions;
+
+
+
+        /* =====================================
+           YOUR OWN IMAGE
+           ===================================== */
+
+        document.getElementById("mealImage").src =
+
+            recipeImages[meal.strMeal]
+            ||
+            "images/default.jpg";
+
+
+
+        /* =====================================
+           INGREDIENTS
+           ===================================== */
+
+        const ingredientsList =
+            document.getElementById("ingredients");
+
+
+        ingredientsList.innerHTML = "";
+
+
+        for (let i = 1; i <= 20; i++) {
+
+
+            const ingredient =
+                meal[`strIngredient${i}`];
+
+
+            const measure =
+                meal[`strMeasure${i}`];
+
+
+            if (
+                ingredient &&
+                ingredient.trim() !== ""
+            ) {
+
+
+                const li =
+                    document.createElement("li");
+
+
+                li.textContent =
+                    `${ingredient} - ${measure}`;
+
+
+                ingredientsList
+                    .appendChild(li);
+
+            }
+
+        }
+
+
+
+        /* =====================================
+           YOUTUBE
+           ===================================== */
+
+        const youtube =
+            document.getElementById("youtube");
+
+
+        if (meal.strYoutube) {
+
+
+            youtube.href =
+                meal.strYoutube;
+
+
+            youtube.style.display =
+                "inline-block";
+
+        }
+
+        else {
+
+
+            youtube.style.display =
+                "none";
+
+        }
+
+    }
+
+
+
+    /* =====================================
+       COPY INGREDIENTS
+       ===================================== */
+
+    function copyIngredients() {
+
+
+        if (!currentMeal) {
+
+            return;
+
+        }
+
+
+        let ingredients = "";
+
+
+        for (let i = 1; i <= 20; i++) {
+
+
+            const ingredient =
+                currentMeal[`strIngredient${i}`];
+
+
+            const measure =
+                currentMeal[`strMeasure${i}`];
+
+
+            if (
+                ingredient &&
+                ingredient.trim() !== ""
+            ) {
+
+
+                ingredients +=
+                    `${ingredient} - ${measure}\n`;
+
+            }
+
+        }
+
+
+        navigator.clipboard
+            .writeText(ingredients);
+
+
+        alert("✅ Ingredients copied!");
+
+    }
+
+
+
+    /* =====================================
+       SAVE FAVORITE
+       ===================================== */
+
+    function saveFavorite() {
+
+
+        if (!currentMeal) {
+
+            return;
+
+        }
+
+
+        let favorites =
+
+            JSON.parse(
+                localStorage
+                .getItem("favorites")
+            ) || [];
+
+
+        const alreadySaved =
+
+            favorites.some(
+
+                meal =>
+                    meal.idMeal ===
+                    currentMeal.idMeal
+
+            );
+
+
+        if (alreadySaved) {
+
+
+            alert(
+                "⭐ Recipe already saved!"
+            );
+
+
+            return;
+
+        }
+
+
+        favorites.push(currentMeal);
+
+
+        localStorage.setItem(
+
+            "favorites",
+
+            JSON.stringify(favorites)
+
+        );
+
+
+        alert(
+            "❤️ Recipe saved!"
+        );
+
+    }
+
+
+
+    /* =====================================
+       LOADING
+       ===================================== */
+
+    function showLoading() {
+
+
+        document.getElementById("loading")
+            .style.display =
+            "block";
+
+
+        document.getElementById("message")
+            .textContent = "";
+
+    }
+
+
+    function hideLoading() {
+
+
+        document.getElementById("loading")
+            .style.display =
+            "none";
+
+    }
+
+
+
+    /* =====================================
+       ENTER KEY
+       ===================================== */
+
+    document
+        .getElementById("searchInput")
+        .addEventListener(
+            "keypress",
+            function(event) {
+
+
+                if (event.key === "Enter") {
+
+                    searchRecipe();
+
+                }
+
+            }
+        );
+
+
+</script>
+
+
+</body>
+
+</html>
